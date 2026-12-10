@@ -7,6 +7,10 @@
 #include <sodium.h>
 #include <errno.h>
 
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
 int parse_line(const char *line, size_t line_len, PasswordEntry **entry)
 {
     *entry = NULL;
@@ -467,7 +471,11 @@ int storage_save(
 
     
 
+#ifdef _WIN32
+    if (!MoveFileExA("vault.tmp", "vault.dat", MOVEFILE_REPLACE_EXISTING))
+#else
     if (rename("vault.tmp", "vault.dat") != 0)
+#endif
         goto cleanup;
 
     temp_file_created = 0;

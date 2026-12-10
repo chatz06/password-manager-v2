@@ -49,6 +49,23 @@ jobs:
         shell: msys2 {0}
         run: ./tests/test_encryption.exe
 
+      - name: Compile storage tests
+        shell: msys2 {0}
+        run: |
+          gcc -Wall -Wextra -std=c11 -Iinclude \
+          $(pkg-config --cflags libsodium) \
+          tests/test_storage.c src/storage.c src/encryption.c \
+          src/hash_table.c src/linked_list.c \
+          -o tests/test_storage.exe \
+          $(pkg-config --libs --static libsodium) -static -static-libgcc
+
+      - name: Run storage tests
+        shell: msys2 {0}
+        run: |
+          mkdir -p storage-test
+          cd storage-test
+          ../tests/test_storage.exe
+
       - name: Upload Windows executable
         uses: actions/upload-artifact@v4
         with:
